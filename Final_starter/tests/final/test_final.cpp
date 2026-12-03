@@ -452,6 +452,60 @@ TEST(index_ranking_and_ties) {
     CHECK_EQ(*ix.postings("numbers"), (std::vector<std::size_t>{0, 1}));
 }
 
+// Example 8 (index): rank by number of distinct query words; ties go to the
+// smaller doc id.
+TEST(index_postings_and_print_avg_time) {
+    SkillIndex idx;
+    idx.add(0, "scuba dooba");
+    idx.add(1, "oompa oompa scuba dooba");
+    idx.add(2, "duuba dooba dooba");
+    idx.add(3, "hoho hoho scuba");
+    CHECK_EQ(idx.search("scuba dooba", 10), (std::vector<std::size_t>{0, 1, 2, 3}));
+    CHECK_EQ(idx.search("scuba dooba", 1), (std::vector<std::size_t>{0}));
+    REQUIRE(idx.postings("scuba") != nullptr);
+    REQUIRE(idx.postings("santa") == nullptr);
+    CHECK_EQ(*idx.postings("scuba"), (std::vector<std::size_t>{0, 1, 3}));
+    CHECK_EQ(*idx.postings("dooba"), (std::vector<std::size_t>{0, 1, 2}));
+    CHECK_EQ(*idx.postings("duuba"), (std::vector<std::size_t>{2}));
+    CHECK_EQ(*idx.postings("oompa"), (std::vector<std::size_t>{1}));
+    CHECK_EQ(*idx.postings("hoho"), (std::vector<std::size_t>{3}));
+
+    // Print times  100, 1,000 and 5,000 generated documents
+    std::size_t num[] =  {100,1000,5000};
+    std::vector<std::string> docs_word = {"one","two", "three", "four", "five", "six", "seven"};
+    std::string query = "one two three";
+    int repitition = 25;
+    for(const auto& n : num){
+        SkillIndex idx_n;
+        std::vector<std::string> docs;
+        for (std::size_t doc = 0; doc < n; doc++){
+            std::string doc_ = docs_word[doc % docs_word.size()] + " " +
+                               docs_word[(doc / docs_word.size()) % docs_word.size()];
+            docs.push_back(doc_);
+            idx_n.add(doc, doc_);
+        }
+
+        std::vector<std::size_t> compare1, compare2;
+        
+        auto time1 = std::chrono::steady_clock::now();
+        for (int i = 0; i < repitition; i++){
+            compare1 = idx_n.search(query, 5);
+        }
+        auto time2 = std::chrono::steady_clock::now();
+
+        for (int i = 0; i < repitition; i++){
+            compare2 = linear_search(docs, query, 5);
+        } 
+        auto time3 = std::chrono::steady_clock::now();
+
+        std::cout << "Avg. time (in milliseconds) per query for search, document size: " << n << std::chrono::duration<double, std::milli>(time2 - time1).count() / repitition << std::endl;
+        std::cout << "Avg. time (in milliseconds) per query for LINEAR search, document size: " << n << std::chrono::duration<double, std::milli>(time3 - time2).count() / repitition << std::endl;
+        CHECK_EQ(compare1,compare2);
+    }
+
+}
+
+
 // =========================================================================
 // Your tests (at least 12 more). Spec §8 lists what they must cover.
 // =========================================================================
