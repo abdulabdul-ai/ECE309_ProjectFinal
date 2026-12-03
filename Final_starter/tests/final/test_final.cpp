@@ -135,6 +135,87 @@ TEST(lru_evicts_least_recently_used) {
     CHECK_EQ(c.keys_mru_to_lru(), (std::vector<std::string>{"c", "a"}));
     CHECK_EQ(c.stats().evictions, std::size_t{1});
 }
+// Example 2 (lru): the least recently USED entry is evicted, and get()
+// counts as a use.
+TEST(lru_put_capacity_erase_middle_node_and_tail_hit_and_eviction_count) {
+    // Tests put
+    LruCache<std::string, int> c(2);
+    c.put("a", 1);
+    c.put("b", 2);
+    c.put("a", 3);
+    REQUIRE(c.get("a") != nullptr);
+    CHECK_EQ(*c.get("a"), 3);
+    CHECK_EQ(c.size(), std::size_t{2});
+    CHECK_EQ(c.keys_mru_to_lru(), (std::vector<std::string>{"a", "b"}));
+    CHECK_EQ(c.stats().evictions, std::size_t{0});
+
+    //Tests capacity = 0
+    LruCache<std::string, int> d(0);
+    d.put("a", 1);
+    d.put("b", 2);
+    d.put("c", 3);
+    REQUIRE(d.get("a") == nullptr);
+    REQUIRE(d.get("b") == nullptr);
+    REQUIRE(d.get("c") == nullptr);
+    CHECK(!d.contains("a"));
+    CHECK(!d.contains("b"));
+    CHECK(!d.contains("c"));
+    CHECK_EQ(d.size(), std::size_t{0});
+
+    //Tests capacity = 1
+    LruCache<std::string, int> e(1);
+    e.put("a", 1);
+    e.put("b", 2);
+    e.put("c", 3);
+    REQUIRE(e.get("a") == nullptr);
+    REQUIRE(e.get("b") == nullptr);
+    REQUIRE(e.get("c") != nullptr);
+    CHECK(!e.contains("a"));
+    CHECK(!e.contains("b"));
+    CHECK(e.contains("c"));
+    CHECK_EQ(*e.get("c"), 3);
+    CHECK_EQ(e.keys_mru_to_lru(), (std::vector<std::string>{"c"}));
+    CHECK_EQ(e.size(), std::size_t{1});
+    CHECK_EQ(e.stats().evictions, std::size_t{2});
+
+    //Tests erase of the head, middle, and tail
+    LruCache<std::string, int> f(5);
+    f.put("a", 1);
+    f.put("b", 2);
+    f.put("c", 3);
+    f.put("d", 4);
+    f.put("e", 5);
+    REQUIRE(f.erase("e") == true);
+    CHECK(!f.contains("e"));
+    CHECK_EQ(f.keys_mru_to_lru(), (std::vector<std::string>{"d", "c", "b", "a"}));
+    CHECK_EQ(f.stats().evictions, std::size_t{0});
+    CHECK_EQ(f.size(), std::size_t{4});
+    REQUIRE(f.erase("c") == true);
+    CHECK(!f.contains("c"));
+    CHECK_EQ(f.keys_mru_to_lru(), (std::vector<std::string>{"d", "b", "a"}));
+    CHECK_EQ(f.stats().evictions, std::size_t{0});
+    CHECK_EQ(f.size(), std::size_t{3});
+    REQUIRE(f.erase("a") == true);
+    CHECK(!f.contains("a"));
+    CHECK_EQ(f.keys_mru_to_lru(), (std::vector<std::string>{"d", "b"}));
+    CHECK_EQ(f.stats().evictions, std::size_t{0});
+    CHECK_EQ(f.size(), std::size_t{2});
+
+    // Test the hit and miss and eviction count
+    LruCache<std::string, int> g(2);
+    g.put("a", 1);
+    g.put("b", 2);
+    REQUIRE(g.get("a") != nullptr);
+    CHECK_EQ(g.stats().hits, std::size_t{1});
+    REQUIRE(g.get("c") == nullptr);
+    CHECK_EQ(g.stats().misses, std::size_t{1});
+    CHECK_EQ(g.stats().evictions, std::size_t{0});
+    g.put("c", 3);   // full, b must go
+    CHECK_EQ(g.stats().evictions, std::size_t{1});
+    REQUIRE(g.get("c") != nullptr);
+    CHECK_EQ(g.stats().misses, std::size_t{1});
+    CHECK_EQ(g.stats().hits, std::size_t{2});
+}
 
 // Example 3 (bst): removing a node with two children keeps the tree sorted,
 // keeps every other record, and lowers size() by exactly one.
