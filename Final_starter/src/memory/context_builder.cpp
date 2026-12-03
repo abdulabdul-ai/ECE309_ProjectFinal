@@ -70,13 +70,10 @@ ContextPlan select_context(const std::vector<ContextItem>& items,
             fit.total_tokens = total_tokens;
             if (total_tokens <= budget){
                 fit.over_budget = false;
+            }else {
+                fit.over_budget = true;
             }
             return fit;
         }
     }
-
-    (void)items;
-    (void)budget;
-    (void)keep_recent;
-    return {};
 }
