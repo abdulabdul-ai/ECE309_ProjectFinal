@@ -328,6 +328,33 @@ TEST(graph_chain_self_loop_missing) {
 
 }
 
+// Example 7 (graph): checks the 3 node cycle gives accurate error message and
+// the vector list of dependents is accurately given.
+TEST(graph_three_node_cycle_and_dependent) {
+    DepGraph k;
+    for (const char* n : {"l", "m", "n"}) k.add_node(n);
+    k.add_edge("l", "m");   // l requires m
+    k.add_edge("m", "n");   // m requires n
+    k.add_edge("n", "l");   // n requires l
+    std::vector<std::string> order;
+    std::string error;
+    REQUIRE(!k.order_from("l", &order, &error));
+    CHECK_EQ(error, std::string("cycle: l -> m -> n -> l"));
+
+    DepGraph t;
+    for (const char* n : {"l", "m", "n", "o", "p"}) t.add_node(n);
+    t.add_edge("l", "m");   // l requires m
+    t.add_edge("m", "n");   // m requires n
+    t.add_edge("o", "n");   // o requires n
+    t.add_edge("p", "o");   // p requires o
+
+    CHECK_EQ(t.dependents("n"),(std::vector<std::string>{"m", "o", "l", "p"}));
+    CHECK_EQ(t.dependents("o"),(std::vector<std::string>{"p"}));
+    CHECK_EQ(t.dependents("m"),(std::vector<std::string>{"l"}));
+    CHECK_EQ(t.dependents("l"),(std::vector<std::string>{}));
+    CHECK_EQ(t.dependents("p"),(std::vector<std::string>{}));
+
+}
 
 
 // Example 8 (index): rank by number of distinct query words; ties go to the
