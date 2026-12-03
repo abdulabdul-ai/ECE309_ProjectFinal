@@ -328,34 +328,6 @@ TEST(graph_chain_self_loop_missing) {
 
 }
 
-// Example 7 (graph): checks the chain, self-loop, and a missing requirement,
-// with the error message by missing being: "missing: n (required by m)".
-TEST(graph_chain_self_loop_missing) {
-    DepGraph g;
-    for (const char* n : {"l", "m", "n"}) g.add_node(n);
-    g.add_edge("l", "m");   // l requires m
-    g.add_edge("m", "n");
-    std::vector<std::string> order;
-    std::string error;
-    REQUIRE(g.order_from("l", &order, &error));
-    CHECK_EQ(order, (std::vector<std::string>{"n", "m", "l"}));
-
-    DepGraph h;
-    for (const char* n : {"l"}) h.add_node(n);
-    h.add_edge("l", "l");   // l requires l
-
-    CHECK(!h.order_from("l", &order, &error));
-    CHECK_EQ(error, std::string("cycle: l -> l"));
-
-    DepGraph i;
-    for (const char* n : {"l", "m"}) i.add_node(n);
-    i.add_edge("l", "m");   // l requires m
-    i.add_edge("m", "n");   // m requires n
-
-    CHECK(!i.order_from("l", &order, &error));
-    CHECK_EQ(error, std::string("missing: n (required by m)"));
-
-}
 
 
 // Example 8 (index): rank by number of distinct query words; ties go to the
