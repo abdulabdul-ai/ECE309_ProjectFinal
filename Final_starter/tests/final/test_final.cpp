@@ -310,6 +310,26 @@ TEST(ctx_spec_example) {
     CHECK(!p.over_budget);
 }
 
+TEST(ctx_pinned_survive_and_over_budget_set){
+    std::vector<ContextItem> items{
+        {Role::System, 10, false},     // 0  protected
+        {Role::User, 10, false},       // 1  dropped
+        {Role::Assistant, 10, true},  // 2  pinned
+        {Role::Tool, 10, true},       // 3  pinned
+        {Role::Assistant, 10, true},  // 4  pinned
+        {Role::Tool, 10, true},       // 5  pinned
+        {Role::User, 10, false},       // 6  recent: protected
+        {Role::Assistant, 10, false}}; // 7  recent: protected
+    ContextPlan p = select_context(items, 50, 2);
+    CHECK_EQ(p.keep, (std::vector<std::size_t>{0, 2, 3, 4, 5, 6, 7}));
+    CHECK_EQ(p.total_tokens, std::size_t{70});  
+    CHECK(p.over_budget);  // despite dropping 1 item, because 3 items are protected
+                           // and 4 items are pinned (giving total_tokens count as 70).
+                           // since our budget is 50, we are over the budget by 20.
+
+}
+
+
 // =========================================================================
 // Policy — 2 examples
 // =========================================================================
