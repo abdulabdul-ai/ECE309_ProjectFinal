@@ -83,4 +83,11 @@ private:
 
     Node*       root_ = nullptr;
     std::size_t count_ = 0;
+
+    static std::size_t heightNode(const Node* n);
+    static void destroy(const Node* n);
+    bool Case1(Node *node, Node *parent);
+    bool Case2(Node *node, Node *parent);
+    bool Case3(Node *node, Node *parent);
+    //static std::size_t heightNode(const Node* n);
 };
