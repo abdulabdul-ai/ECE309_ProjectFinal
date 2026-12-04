@@ -5,6 +5,25 @@
 ## 1. LRU cache: why get and put are O(1)
 <!-- List every pointer change in (a) a get() hit on a middle node and
      (b) a put() that evicts. Then argue O(1). -->
+(a): get(B):
+Graph Before:
+head_ ->|       A        |<->|   B   |<->|   C           |<-tail_
+        |prev: nullptr   |   |prev: A|   |prev: B        |
+        |next: B         |   |next: C|   |next: nullptr  |
+unlink(B)
+A->next = C
+C->prev = A
+push_front(B)
+B->prev = nullptr
+B->next = head_ (A)
+A->prev = B
+head_ = B
+Graph After:
+head_ -> |       B        |<-> |   A   |<->|   C           |<-tail_
+         |prev: nullptr   |    |prev: B|   |prev: A        |
+         |next: A         |    |next: C|   |next: nullptr  |
+(b): put(B):
+Argue O(1): They are both O(1) because get() and put() only change a constant number of pointers and we don't have to traverse the entire linked list to find where a node is and where to insert it/ find it, we can directly change the next and the prev neighboring the nodes which we are accessing through get() and put()
 
 ## 2. Heap and top_k
 <!-- Why is top_k O(n log k)? One measurement against a full sort. -->
