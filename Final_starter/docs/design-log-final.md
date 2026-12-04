@@ -1,6 +1,6 @@
 # Final Project Design Log
-**Author:** <Mudassir Mohammed> · **P2 code used:** <instructor reference> · **P3 code used:** <instructor reference>
-**Tools used:** <Used Claude and Google>
+**Author:** Mudassir Mohammed · **P2 code used:** instructor reference · **P3 code used:** instructor reference
+**Tools used:** Ubuntu on WSL2 (Windows), GCC 13.3, CMake, with AddressSanitizer + UBSan (the default build) and -DMH_WERROR=ON to catch warnings.  Editor / version control: VS Code; Git and GitHub. AI assistant (Claude): I used Claude as a tutor while writing the code myself. Specifically: explaining how the files are interconnected to each other and which files are used by which other files, explaining concepts like heap sift-up/down, C++ details like lambdas, pointer vs references, explaining compiler, linker, and ASan errors, and reviewing code I wrote by pointing out syntax errors and logical errors with hints (like hand-tracing what the expected code output should look like), not corrected code. I also used it to give me the build and test commands to compile code each time I needed to save, and used it to compare file versions I posted, to check what I uploaded onto GitHub is up-to-date with what I have on my local repo. Additionally, I used it to implement std::chrono::steady_clock::now() since we didn't learn in class. the I used Google to research the functions for each data type like vectors, unordered maps, strings, etc. 
 
 <!-- 700–1,000 words. An argument, not a diary: say what you decided, what
      you rejected, and what evidence backs it up. Paste the numbers your
