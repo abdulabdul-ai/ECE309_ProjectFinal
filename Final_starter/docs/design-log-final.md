@@ -28,9 +28,9 @@
 
 | documents | index (ms/query) | linear (ms/query) |
 |---|---|---|
-| 100 | | |
-| 1,000 | | |
-| 5,000 | | |
+| 100 | 0.255203| 0.803153|
+| 1,000 | 0.850733| 5.57359|
+| 5,000 | 3.83331| 29.3458|
 
 ## 6. Threat model
 <!-- 3–5 sentences: what does the default policy chain defend against, and
