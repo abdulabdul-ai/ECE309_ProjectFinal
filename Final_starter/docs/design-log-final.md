@@ -37,3 +37,4 @@
      what does it NOT? (Hint: python3 is on the allowlist.) -->
 
 ## 7. What I would design differently
+The most important thing I would do differently is split up the current test cases i have into more test cases. Like to make them fit into the 20 test cases, I grouped a lot of them together. However, in real life workplace scenarios, its vital to break up the tests and only group similar ones (not just test cases which test the same codefile). This way once you fail a test, you can pinpoint exactly which logic bug you have rather than look in 2-3 different functions.
