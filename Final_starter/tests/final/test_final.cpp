@@ -377,6 +377,7 @@ TEST(pol_chain_first_deny_stops_first_ask_wins) {
     CHECK_EQ(after_ptr->calls, 0);     // never evaluated: the chain stopped at the Deny
 }
 
+
 // =========================================================================
 // Skills — 2 examples
 // =========================================================================
