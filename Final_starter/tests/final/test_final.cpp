@@ -569,8 +569,8 @@ TEST(index_postings_and_print_avg_time) {
         } 
         auto time3 = std::chrono::steady_clock::now();
 
-        std::cout << "Avg. time (in milliseconds) per query for search, document size: " << n << std::chrono::duration<double, std::milli>(time2 - time1).count() / repitition << std::endl;
-        std::cout << "Avg. time (in milliseconds) per query for LINEAR search, document size: " << n << std::chrono::duration<double, std::milli>(time3 - time2).count() / repitition << std::endl;
+        std::cout << "Avg. time (in milliseconds) per query for search, document size: " << n << " : " << std::chrono::duration<double, std::milli>(time2 - time1).count() / repitition << std::endl;
+        std::cout << "Avg. time (in milliseconds) per query for LINEAR search, document size: " << n << " : " << std::chrono::duration<double, std::milli>(time3 - time2).count() / repitition << std::endl;
         CHECK_EQ(compare1,compare2);
     }
 
