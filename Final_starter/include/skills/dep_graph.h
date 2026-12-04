@@ -16,6 +16,8 @@
 #include <cstddef>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
+#include <algorithm>
 #include <vector>
 
 class DepGraph {
@@ -74,8 +76,9 @@ private:
     // not compile there ("discards qualifiers") - and it would insert a new
     // key anyway. Use requires_.find(name) and compare with requires_.end().
     // Clue: a recursive DFS helper needs a declaration here, e.g.
-    //   bool dfs(const std::string& node, std::unordered_map<std::string, int>& color,
-    //            std::vector<std::string>& path, std::vector<std::string>* out,
-    //            std::string* error) const;
+      bool dfs(const std::string& node, std::unordered_map<std::string, int>& color,
+               std::vector<std::string>& path, std::vector<std::string>* out,
+               std::string* error) const;
+               
     // (or write it as a free function in an anonymous namespace in the .cpp).
 };
