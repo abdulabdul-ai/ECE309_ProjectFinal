@@ -7,9 +7,9 @@
      (b) a put() that evicts. Then argue O(1). -->
 (a): get(B):
 Graph Before:
-head_ ->|       A        |<->|   B   |<->|   C           |<-tail_
-        |prev: nullptr   |   |prev: A|   |prev: B        |
-        |next: B         |   |next: C|   |next: nullptr  |
+```head_ ->|       A        |<->|   B   |<->|   C           |<-tail_
+           |prev: nullptr   |   |prev: A|   |prev: B        |
+           |next: B         |   |next: C|   |next: nullptr  |          ```
 unlink(B)
 A->next = C
 C->prev = A
