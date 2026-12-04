@@ -17,7 +17,7 @@
 <!-- Your printed heights for ids 1..1000 inserted in order vs. shuffled.
      Why do sequential ids degenerate the tree, what does it do to find(),
      and what would fix it? -->
-
+In order: 1000, shuffled: 23, sequential ids degenerate the tree because they then become linked list because each node is bigger than its parent node, hence getting insert as the right child, turning the Big-O time complexity for find() from O(H)/ avg: O(logN) into O(N). In my case, you can see how my in-order height is 43 times more than shuffled to see how degenerated they can get. Making them AVL trees would fix it, as it will balance itself after each insert()/remove() by rotating the nodes and make the Big-O time complexity O(logN).
 ## 4. Three colors in DFS
 <!-- Why gray and black must be different. Give a small graph where a
      visited/not-visited DFS would report a cycle that is not there. -->
