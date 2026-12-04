@@ -377,6 +377,56 @@ TEST(pol_chain_first_deny_stops_first_ask_wins) {
     CHECK_EQ(after_ptr->calls, 0);     // never evaluated: the chain stopped at the Deny
 }
 
+// Example 6 (pol): checks every policies allow/deny/ask cases 
+// (except for RateLimitPolicy because it was given above by professor) 
+// and the nested chain
+TEST(pol_chain_allow_deny_ask_case_and_nested_chain) {
+
+    CommandRequest req;
+    AllowlistPolicy allow({"santa", "christmas"});
+    req.program = "git";
+    Decision d = allow.evaluate(req);
+    CHECK(d.kind == Decision::Kind::Deny);
+    CHECK_EQ(d.policy, std::string("allowlist"));
+    req.program = "santa";
+    Decision e = allow.evaluate(req);
+    CHECK(e.kind == Decision::Kind::Allow);
+    CHECK_EQ(e.policy, std::string("allowlist"));
+
+
+    ArgumentPatternPolicy arg({";", ")"});
+    req.program = ":";
+    Decision f = arg.evaluate(req);
+    CHECK(f.kind == Decision::Kind::Allow);
+    CHECK_EQ(f.policy, std::string("patterns"));
+    req.program = ";";
+    Decision g = arg.evaluate(req);
+    CHECK(g.kind == Decision::Kind::Deny);
+    CHECK_EQ(g.policy, std::string("patterns"));
+
+    ConfirmPolicy cmd({"santa", "christmas"});
+    req.program = "git";
+    Decision h = cmd.evaluate(req);
+    CHECK(h.kind == Decision::Kind::Allow);
+    CHECK_EQ(h.policy, std::string("confirm"));
+    req.program = "santa";
+    Decision i = cmd.evaluate(req);
+    CHECK(i.kind == Decision::Kind::Ask);
+    CHECK_EQ(i.policy, std::string("confirm"));
+
+
+
+    auto insideChain = std::make_unique<PolicyChain>();
+    REQUIRE(insideChain-> add(std::make_unique<FixedPolicy>(Decision::Kind::Deny, "no")));
+    
+    PolicyChain outsideChain;
+    REQUIRE(outsideChain.add(std::make_unique<FixedPolicy>(Decision::Kind::Allow, "yes")));
+    REQUIRE(outsideChain.add(std::move(insideChain)));
+
+    Decision j = outsideChain.evaluate(req);
+    CHECK(j.kind == Decision::Kind::Deny);
+    CHECK_EQ(j.policy, std::string("no"));
+}
 
 // =========================================================================
 // Skills — 2 examples
